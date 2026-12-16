@@ -135,18 +135,18 @@ const UploadArtwork = () => {
   };
 
   return (
-    <div className="rounded-3xl border border-white/10 bg-zinc-900/60 backdrop-blur-md p-6 sm:p-10 shadow-2xl">
+    <div className="rounded-3xl border border-stone-200 bg-white p-6 sm:p-10 shadow-sm">
       <div className="max-w-3xl mx-auto space-y-8">
         {/* Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/10 border border-amber-400/20 text-amber-300 text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Exhibition Submission</span>
           </div>
-          <h2 className="text-3xl font-bold text-white font-serif-title">
+          <h2 className="text-3xl font-bold text-stone-900 font-serif-title">
             Register New Artwork
           </h2>
-          <p className="text-xs text-zinc-400">
+          <p className="text-xs text-stone-500">
             Submit an original physical work to MuseMarket's curated catalog.
           </p>
         </div>
@@ -157,14 +157,14 @@ const UploadArtwork = () => {
             animate={{ opacity: 1, y: 0 }}
             className={`p-4 rounded-2xl border text-xs flex items-center gap-3 ${
               feedback.type === "success"
-                ? "bg-emerald-950/60 border-emerald-500/30 text-emerald-200"
-                : "bg-red-950/60 border-red-500/30 text-red-200"
+                ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                : "bg-rose-50 border-rose-200 text-rose-800"
             }`}
           >
             {feedback.type === "success" ? (
-              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
             ) : (
-              <AlertCircle className="w-5 h-5 text-red-400 shrink-0" />
+              <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
             )}
             <span>{feedback.message}</span>
           </motion.div>
@@ -173,12 +173,12 @@ const UploadArtwork = () => {
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Visual Image Uploader with Instant Preview */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-2">
               Artwork Photography / High-Res Scan
             </label>
 
             {previewUrl ? (
-              <div className="relative rounded-2xl overflow-hidden border border-white/20 aspect-[16/9] max-h-72 bg-black flex items-center justify-center">
+              <div className="relative rounded-2xl overflow-hidden border border-stone-200 aspect-[16/9] max-h-72 bg-stone-100 flex items-center justify-center">
                 <img
                   src={previewUrl}
                   alt="Upload preview"
@@ -187,19 +187,19 @@ const UploadArtwork = () => {
                 <button
                   type="button"
                   onClick={removeImage}
-                  className="absolute top-3 right-3 p-2 rounded-full bg-black/70 text-white hover:bg-red-600 transition"
+                  className="absolute top-3 right-3 p-2 rounded-full bg-white/90 border border-stone-200 text-stone-700 hover:bg-rose-600 hover:text-white transition shadow-sm"
                   title="Remove image"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
             ) : (
-              <label className="flex flex-col items-center justify-center border-2 border-dashed border-white/15 rounded-2xl p-8 cursor-pointer hover:border-amber-400/40 hover:bg-zinc-800/40 transition group">
-                <div className="w-12 h-12 rounded-full bg-zinc-800 border border-white/10 flex items-center justify-center text-zinc-400 group-hover:text-amber-300 group-hover:scale-110 transition">
+              <label className="flex flex-col items-center justify-center border-2 border-dashed border-stone-300 rounded-2xl p-8 cursor-pointer bg-[#faf8f5] hover:border-amber-700/50 hover:bg-amber-50/30 transition group">
+                <div className="w-12 h-12 rounded-full bg-white border border-stone-200 flex items-center justify-center text-stone-500 group-hover:text-amber-800 group-hover:scale-110 transition shadow-xs">
                   <Upload className="w-5 h-5" />
                 </div>
-                <p className="text-xs font-semibold text-white mt-3">Click to select artwork photo</p>
-                <p className="text-[11px] text-zinc-400 mt-1">PNG, JPG, or WEBP up to 20MB</p>
+                <p className="text-xs font-semibold text-stone-900 mt-3">Click to select artwork photo</p>
+                <p className="text-[11px] text-stone-500 mt-1">PNG, JPG, or WEBP up to 20MB</p>
                 <input
                   type="file"
                   accept="image/*"
@@ -213,7 +213,7 @@ const UploadArtwork = () => {
           {/* Title & Category */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">
                 Artwork Title
               </label>
               <input
@@ -223,19 +223,19 @@ const UploadArtwork = () => {
                 value={artwork.title}
                 onChange={handleChange}
                 placeholder="e.g. Nocturne in Cerulean"
-                className="w-full px-4 py-3 rounded-xl bg-zinc-950/70 border border-white/10 text-white placeholder-zinc-500 text-xs focus:outline-none focus:border-white/30 transition"
+                className="w-full px-4 py-3 rounded-xl bg-white border border-stone-300 text-stone-900 placeholder-stone-400 text-xs focus:outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900/20 transition"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">
                 Art Style / Medium
               </label>
               <select
                 name="label"
                 value={artwork.label}
                 onChange={handleChange}
-                className="w-full px-4 py-3 rounded-xl bg-zinc-950/70 border border-white/10 text-white text-xs focus:outline-none focus:border-white/30 transition cursor-pointer"
+                className="w-full px-4 py-3 rounded-xl bg-white border border-stone-300 text-stone-900 text-xs focus:outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900/20 transition cursor-pointer"
               >
                 <option value="Modern">Modern Contemporary</option>
                 <option value="Oil Painting">Oil & Acrylic</option>
@@ -248,7 +248,7 @@ const UploadArtwork = () => {
 
           {/* Description */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">
               Artist's Statement & Description
             </label>
             <textarea
@@ -258,14 +258,14 @@ const UploadArtwork = () => {
               value={artwork.description}
               onChange={handleChange}
               placeholder="Describe the conceptual background, inspiration, and tactile properties of the piece..."
-              className="w-full px-4 py-3 rounded-xl bg-zinc-950/70 border border-white/10 text-white placeholder-zinc-500 text-xs focus:outline-none focus:border-white/30 transition resize-none leading-relaxed"
+              className="w-full px-4 py-3 rounded-xl bg-white border border-stone-300 text-stone-900 placeholder-stone-400 text-xs focus:outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900/20 transition resize-none leading-relaxed"
             />
           </div>
 
           {/* Specifications */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">
                 Paper / Canvas
               </label>
               <input
@@ -274,12 +274,12 @@ const UploadArtwork = () => {
                 value={artwork.paperQuality}
                 onChange={handleChange}
                 placeholder="e.g. 450gsm Belgian Linen"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950/70 border border-white/10 text-white text-xs focus:outline-none focus:border-white/30 transition"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-stone-900 text-xs focus:outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900/20 transition"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">
                 Brushes / Tools
               </label>
               <input
@@ -288,12 +288,12 @@ const UploadArtwork = () => {
                 value={artwork.brushType}
                 onChange={handleChange}
                 placeholder="e.g. Sable & Palette Knife"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950/70 border border-white/10 text-white text-xs focus:outline-none focus:border-white/30 transition"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-stone-900 text-xs focus:outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900/20 transition"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">
                 Stroke / Details
               </label>
               <input
@@ -302,15 +302,15 @@ const UploadArtwork = () => {
                 value={artwork.strokeCount}
                 onChange={handleChange}
                 placeholder="e.g. 12 Glazed Layers"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950/70 border border-white/10 text-white text-xs focus:outline-none focus:border-white/30 transition"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-stone-900 text-xs focus:outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900/20 transition"
               />
             </div>
           </div>
 
           {/* Pricing & Fee Transparency Calculator */}
-          <div className="p-5 rounded-2xl bg-zinc-950/60 border border-white/5 space-y-4">
+          <div className="p-5 rounded-2xl bg-[#f5f1ea] border border-stone-200 space-y-4">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">
                 Your Desired Payout (Rs.)
               </label>
               <input
@@ -321,22 +321,22 @@ const UploadArtwork = () => {
                 value={artwork.price}
                 onChange={handleChange}
                 placeholder="e.g. 35000"
-                className="w-full px-4 py-3 rounded-xl bg-zinc-900 border border-white/10 text-white text-sm font-semibold focus:outline-none focus:border-white/30 transition"
+                className="w-full px-4 py-3 rounded-xl bg-white border border-stone-300 text-stone-900 text-sm font-semibold focus:outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900/20 transition"
               />
             </div>
 
-            <div className="grid grid-cols-3 gap-2 text-xs pt-2 border-t border-white/5">
+            <div className="grid grid-cols-3 gap-2 text-xs pt-2 border-t border-stone-200">
               <div>
-                <span className="text-zinc-500 block text-[11px]">You Receive</span>
-                <span className="text-white font-bold">Rs. {basePrice.toLocaleString()}</span>
+                <span className="text-stone-500 block text-[11px]">You Receive</span>
+                <span className="text-stone-900 font-bold">Rs. {basePrice.toLocaleString()}</span>
               </div>
               <div>
-                <span className="text-zinc-500 block text-[11px]">Platform Fee (5%)</span>
-                <span className="text-amber-300 font-bold">+ Rs. {platformFee.toLocaleString()}</span>
+                <span className="text-stone-500 block text-[11px]">Platform Fee (5%)</span>
+                <span className="text-amber-800 font-bold">+ Rs. {platformFee.toLocaleString()}</span>
               </div>
               <div>
-                <span className="text-zinc-500 block text-[11px]">Catalog Price</span>
-                <span className="text-emerald-400 font-bold">Rs. {finalPrice.toLocaleString()}</span>
+                <span className="text-stone-500 block text-[11px]">Catalog Price</span>
+                <span className="text-emerald-700 font-bold">Rs. {finalPrice.toLocaleString()}</span>
               </div>
             </div>
           </div>
@@ -344,7 +344,7 @@ const UploadArtwork = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-4 rounded-full bg-white text-zinc-950 font-bold text-sm transition hover:bg-zinc-200 active:scale-95 shadow-xl disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full py-4 rounded-full bg-stone-900 text-white font-bold text-sm transition hover:bg-stone-800 active:scale-95 shadow-lg disabled:opacity-50 flex items-center justify-center gap-2"
           >
             <Upload className="w-4 h-4" />
             <span>{loading ? "Submitting to Archive..." : "Publish Artwork to Catalog"}</span>

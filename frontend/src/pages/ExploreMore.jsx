@@ -115,20 +115,20 @@ const ExploreMore = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#0b0c10] text-zinc-100 selection:bg-amber-400/20 selection:text-amber-200">
+    <div className="min-h-screen bg-[#faf8f5] text-stone-900 selection:bg-amber-700/15 selection:text-amber-900">
       <Navbar />
 
       <main className="pt-32 pb-24 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto">
         {/* Header Title */}
         <div className="text-center max-w-3xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/10 bg-zinc-900/60 text-amber-300 text-xs font-semibold uppercase tracking-[0.2em] mb-4">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-amber-700/20 bg-amber-50 text-amber-800 text-xs font-semibold uppercase tracking-[0.2em] mb-4">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Permanent & Guest Collections</span>
           </div>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white font-serif-title">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-stone-900 font-serif-title">
             Explore Curated Works
           </h1>
-          <p className="text-zinc-400 text-base sm:text-lg mt-3 leading-relaxed">
+          <p className="text-stone-600 text-base sm:text-lg mt-3 leading-relaxed">
             Browse our catalog of verified original paintings, bespoke mixed media, and contemporary expressions.
           </p>
         </div>
@@ -138,18 +138,18 @@ const ExploreMore = () => {
           <div className="flex flex-col md:flex-row gap-3 items-center justify-between">
             {/* Search Input */}
             <div className="relative w-full md:max-w-md">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search by artwork title, artist, or style..."
-                className="w-full pl-11 pr-4 py-3 rounded-full bg-zinc-900/80 border border-white/10 text-white placeholder-zinc-500 text-sm focus:outline-none focus:border-white/30 focus:ring-1 focus:ring-white/30 transition-all"
+                className="w-full pl-11 pr-4 py-3 rounded-full bg-white border border-stone-300 text-stone-900 placeholder-stone-400 text-sm shadow-xs focus:outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900/20 transition-all"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-900"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -159,11 +159,11 @@ const ExploreMore = () => {
             {/* Filter controls */}
             <div className="flex items-center gap-3 w-full md:w-auto justify-end">
               {/* Availability Filter */}
-              <div className="flex rounded-full border border-white/10 bg-zinc-900/60 p-1 text-xs">
+              <div className="flex rounded-full border border-stone-200 bg-stone-100 p-1 text-xs">
                 <button
                   onClick={() => setFilterAvailability("all")}
                   className={`px-3 py-1.5 rounded-full transition ${
-                    filterAvailability === "all" ? "bg-white text-zinc-950 font-semibold" : "text-zinc-400 hover:text-white"
+                    filterAvailability === "all" ? "bg-stone-900 text-white font-semibold shadow-xs" : "text-stone-600 hover:text-stone-900"
                   }`}
                 >
                   All
@@ -171,7 +171,7 @@ const ExploreMore = () => {
                 <button
                   onClick={() => setFilterAvailability("available")}
                   className={`px-3 py-1.5 rounded-full transition ${
-                    filterAvailability === "available" ? "bg-white text-zinc-950 font-semibold" : "text-zinc-400 hover:text-white"
+                    filterAvailability === "available" ? "bg-stone-900 text-white font-semibold shadow-xs" : "text-stone-600 hover:text-stone-900"
                   }`}
                 >
                   Available
@@ -182,7 +182,7 @@ const ExploreMore = () => {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="bg-zinc-900/80 border border-white/10 rounded-full px-4 py-2.5 text-xs text-zinc-300 focus:outline-none focus:border-white/30 cursor-pointer"
+                className="bg-white border border-stone-300 rounded-full px-4 py-2.5 text-xs text-stone-700 font-medium shadow-xs focus:outline-none focus:border-stone-900 cursor-pointer"
               >
                 <option value="featured">Sort: Featured</option>
                 <option value="price-low">Price: Low to High</option>
@@ -199,8 +199,8 @@ const ExploreMore = () => {
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-medium transition-all ${
                   selectedCategory === cat.id
-                    ? "bg-amber-400/15 border border-amber-400/40 text-amber-300 shadow-sm"
-                    : "bg-zinc-900/40 border border-white/10 text-zinc-400 hover:text-white hover:bg-white/5"
+                    ? "bg-amber-50 border border-amber-700/30 text-amber-900 font-semibold shadow-xs"
+                    : "bg-white border border-stone-200 text-stone-600 hover:text-stone-900 hover:border-stone-300"
                 }`}
               >
                 {cat.name}
@@ -210,7 +210,7 @@ const ExploreMore = () => {
         </div>
 
         {/* Results Counter */}
-        <div className="flex items-center justify-between mb-6 text-xs text-zinc-400">
+        <div className="flex items-center justify-between mb-6 text-xs text-stone-500">
           <span>Showing {sortedArtworks.length} curated artworks</span>
           {searchQuery && (
             <span>Filtered by "{searchQuery}"</span>
@@ -219,10 +219,10 @@ const ExploreMore = () => {
 
         {/* Artworks Grid */}
         {sortedArtworks.length === 0 ? (
-          <div className="text-center py-20 bg-zinc-900/30 rounded-3xl border border-white/5 p-8">
-            <Palette className="w-12 h-12 text-zinc-600 mx-auto mb-3" />
-            <h3 className="text-xl font-bold text-white font-serif-title">No artworks match your criteria</h3>
-            <p className="text-sm text-zinc-400 mt-2 max-w-md mx-auto">
+          <div className="text-center py-20 bg-white rounded-3xl border border-stone-200 p-8 shadow-xs">
+            <Palette className="w-12 h-12 text-stone-400 mx-auto mb-3" />
+            <h3 className="text-xl font-bold text-stone-900 font-serif-title">No artworks match your criteria</h3>
+            <p className="text-sm text-stone-500 mt-2 max-w-md mx-auto">
               Try adjusting your search terms or selecting a different category filter.
             </p>
             <button
@@ -231,7 +231,7 @@ const ExploreMore = () => {
                 setSelectedCategory("all");
                 setFilterAvailability("all");
               }}
-              className="mt-5 px-6 py-2.5 rounded-full bg-white text-zinc-950 text-xs font-semibold hover:bg-zinc-200 transition"
+              className="mt-5 px-6 py-2.5 rounded-full bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800 transition"
             >
               Reset Filters
             </button>
@@ -246,11 +246,11 @@ const ExploreMore = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 20 }}
                 transition={{ duration: 0.35 }}
-                className="group relative rounded-2xl overflow-hidden border border-white/10 bg-zinc-900/60 backdrop-blur-md transition-all duration-300 hover:border-white/25 hover:shadow-2xl hover:shadow-black/70 flex flex-col cursor-pointer"
+                className="group relative rounded-2xl overflow-hidden border border-stone-200/90 bg-white shadow-sm transition-all duration-300 hover:border-stone-300 hover:shadow-xl hover:shadow-stone-900/5 flex flex-col cursor-pointer"
                 onClick={() => setSelectedArt(art)}
               >
                 {/* Artwork Image */}
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-zinc-950">
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-stone-100">
                   <img
                     src={art.imageUrl}
                     alt={art.title}
@@ -264,19 +264,19 @@ const ExploreMore = () => {
                   {/* Status Tag */}
                   <div className="absolute top-3 right-3">
                     {art.status === "Sold" ? (
-                      <span className="px-3 py-1 rounded-full bg-zinc-950/80 border border-red-500/30 text-red-300 text-xs font-semibold backdrop-blur-md">
+                      <span className="px-3 py-1 rounded-full bg-white/90 border border-rose-200 text-rose-800 text-xs font-semibold backdrop-blur-md shadow-xs">
                         Acquired
                       </span>
                     ) : (
-                      <span className="px-3 py-1 rounded-full bg-zinc-950/80 border border-emerald-500/30 text-emerald-300 text-xs font-semibold backdrop-blur-md">
+                      <span className="px-3 py-1 rounded-full bg-white/90 border border-emerald-200 text-emerald-800 text-xs font-semibold backdrop-blur-md shadow-xs">
                         Available
                       </span>
                     )}
                   </div>
 
                   {/* Quick Inspect Hover Banner */}
-                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                    <span className="px-5 py-2.5 rounded-full bg-white text-zinc-950 text-xs font-bold shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-transform">
+                  <div className="absolute inset-0 bg-stone-950/35 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                    <span className="px-5 py-2.5 rounded-full bg-white text-stone-900 text-xs font-bold shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-transform">
                       Inspect Artwork
                     </span>
                   </div>
@@ -285,33 +285,33 @@ const ExploreMore = () => {
                 {/* Info Section */}
                 <div className="p-5 flex-1 flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center justify-between text-xs text-zinc-400 mb-1.5">
-                      <span className="font-medium text-zinc-300">
+                    <div className="flex items-center justify-between text-xs text-stone-500 mb-1.5">
+                      <span className="font-medium text-stone-700">
                         {art.sellerName || art.seller?.fullName || "Featured Artist"}
                       </span>
-                      <span className="text-zinc-500">
+                      <span className="text-stone-400">
                         {art.category || art.label || "Original Work"}
                       </span>
                     </div>
 
-                    <h3 className="text-lg font-bold text-white font-serif-title line-clamp-1 group-hover:text-amber-200 transition-colors">
+                    <h3 className="text-lg font-bold text-stone-900 font-serif-title line-clamp-1 group-hover:text-amber-800 transition-colors">
                       {art.title}
                     </h3>
 
-                    <p className="text-xs text-zinc-400 line-clamp-2 mt-1 leading-relaxed">
+                    <p className="text-xs text-stone-500 line-clamp-2 mt-1 leading-relaxed">
                       {art.description}
                     </p>
                   </div>
 
-                  <div className="pt-4 mt-4 border-t border-white/5 flex items-center justify-between">
+                  <div className="pt-4 mt-4 border-t border-stone-100 flex items-center justify-between">
                     <div>
-                      <span className="text-[11px] text-zinc-500 uppercase tracking-wider block">Acquisition</span>
-                      <span className="text-base font-bold text-white">
+                      <span className="text-[11px] text-stone-400 uppercase tracking-wider block">Acquisition</span>
+                      <span className="text-base font-bold text-stone-900">
                         Rs. {Number(art.price).toLocaleString()}
                       </span>
                     </div>
 
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-300 group-hover:text-white transition-colors">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-stone-700 group-hover:text-stone-950 transition-colors">
                       <span>Details</span>
                       <ChevronRight className="w-3.5 h-3.5" />
                     </span>
@@ -327,7 +327,7 @@ const ExploreMore = () => {
       <AnimatePresence>
         {selectedArt && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-stone-950/50 backdrop-blur-sm"
             onClick={() => setSelectedArt(null)}
           >
             <motion.div
@@ -335,19 +335,19 @@ const ExploreMore = () => {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               transition={{ duration: 0.3, ease: "easeOut" }}
-              className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl border border-white/15 bg-[#12141c] shadow-2xl text-zinc-100 flex flex-col md:flex-row"
+              className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl border border-stone-200 bg-white shadow-2xl text-stone-900 flex flex-col md:flex-row"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Close Button */}
               <button
                 onClick={() => setSelectedArt(null)}
-                className="absolute top-4 right-4 z-20 p-2 rounded-full bg-black/60 border border-white/10 text-zinc-300 hover:text-white hover:bg-black/80 transition"
+                className="absolute top-4 right-4 z-20 p-2 rounded-full bg-white/90 border border-stone-200 text-stone-600 hover:text-stone-900 hover:bg-stone-100 shadow-xs transition"
               >
                 <X className="w-5 h-5" />
               </button>
 
               {/* Left Side: Artwork Visual */}
-              <div className="md:w-1/2 relative min-h-[300px] md:min-h-full bg-black flex items-center justify-center overflow-hidden">
+              <div className="md:w-1/2 relative min-h-[300px] md:min-h-full bg-stone-100 flex items-center justify-center overflow-hidden">
                 <img
                   src={selectedArt.imageUrl}
                   alt={selectedArt.title}
@@ -355,11 +355,11 @@ const ExploreMore = () => {
                 />
                 <div className="absolute top-4 left-4">
                   {selectedArt.status === "Sold" ? (
-                    <span className="px-3 py-1 rounded-full bg-red-950/80 border border-red-500/40 text-red-200 text-xs font-bold">
+                    <span className="px-3 py-1 rounded-full bg-white/95 border border-rose-200 text-rose-800 text-xs font-bold shadow-xs">
                       Sold to Collector
                     </span>
                   ) : (
-                    <span className="px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-200 text-xs font-bold">
+                    <span className="px-3 py-1 rounded-full bg-white/95 border border-emerald-200 text-emerald-800 text-xs font-bold shadow-xs">
                       Available for Acquisition
                     </span>
                   )}
@@ -370,53 +370,53 @@ const ExploreMore = () => {
               <div className="md:w-1/2 p-6 sm:p-8 flex flex-col justify-between space-y-6">
                 <div className="space-y-4">
                   <div>
-                    <div className="flex items-center gap-2 text-xs text-amber-300 font-semibold uppercase tracking-wider mb-1">
+                    <div className="flex items-center gap-2 text-xs text-amber-800 font-semibold uppercase tracking-wider mb-1">
                       <Sparkles className="w-3.5 h-3.5" />
                       <span>{selectedArt.category || selectedArt.label || "Original Work"}</span>
                     </div>
-                    <h2 className="text-2xl sm:text-3xl font-bold text-white font-serif-title">
+                    <h2 className="text-2xl sm:text-3xl font-bold text-stone-900 font-serif-title">
                       {selectedArt.title}
                     </h2>
-                    <p className="text-xs text-zinc-400 mt-1">
-                      By <span className="text-zinc-200 font-semibold">{selectedArt.sellerName || selectedArt.seller?.fullName || "Resident Artist"}</span>
+                    <p className="text-xs text-stone-500 mt-1">
+                      By <span className="text-stone-900 font-semibold">{selectedArt.sellerName || selectedArt.seller?.fullName || "Resident Artist"}</span>
                     </p>
                   </div>
 
-                  <p className="text-sm text-zinc-300 leading-relaxed">
+                  <p className="text-sm text-stone-600 leading-relaxed">
                     {selectedArt.description}
                   </p>
 
                   {/* Artwork Specifications Table */}
-                  <div className="rounded-xl border border-white/10 bg-zinc-900/50 p-4 space-y-2 text-xs">
-                    <h4 className="font-semibold text-white uppercase tracking-wider text-[11px] mb-2 flex items-center gap-1.5">
-                      <Info className="w-3.5 h-3.5 text-zinc-400" />
+                  <div className="rounded-xl border border-stone-200 bg-[#f5f1ea] p-4 space-y-2 text-xs">
+                    <h4 className="font-semibold text-stone-900 uppercase tracking-wider text-[11px] mb-2 flex items-center gap-1.5">
+                      <Info className="w-3.5 h-3.5 text-stone-500" />
                       <span>Artwork Specifications</span>
                     </h4>
 
-                    <div className="flex justify-between py-1 border-b border-white/5">
-                      <span className="text-zinc-400">Paper / Canvas</span>
-                      <span className="text-zinc-200 font-medium">
+                    <div className="flex justify-between py-1 border-b border-stone-200/80">
+                      <span className="text-stone-500">Paper / Canvas</span>
+                      <span className="text-stone-900 font-medium">
                         {selectedArt.details?.paperQuality || "Museum Archival Surface"}
                       </span>
                     </div>
 
-                    <div className="flex justify-between py-1 border-b border-white/5">
-                      <span className="text-zinc-400">Brush & Medium</span>
-                      <span className="text-zinc-200 font-medium">
+                    <div className="flex justify-between py-1 border-b border-stone-200/80">
+                      <span className="text-stone-500">Brush & Medium</span>
+                      <span className="text-stone-900 font-medium">
                         {selectedArt.details?.brushType || "Custom Mixed Pigments"}
                       </span>
                     </div>
 
-                    <div className="flex justify-between py-1 border-b border-white/5">
-                      <span className="text-zinc-400">Technique Details</span>
-                      <span className="text-zinc-200 font-medium">
+                    <div className="flex justify-between py-1 border-b border-stone-200/80">
+                      <span className="text-stone-500">Technique Details</span>
+                      <span className="text-stone-900 font-medium">
                         {selectedArt.details?.strokeCount || "Multi-pass layered study"}
                       </span>
                     </div>
 
                     <div className="flex justify-between py-1">
-                      <span className="text-zinc-400">Provenance & Certificate</span>
-                      <span className="text-emerald-300 font-medium flex items-center gap-1">
+                      <span className="text-stone-500">Provenance & Certificate</span>
+                      <span className="text-emerald-700 font-semibold flex items-center gap-1">
                         <ShieldCheck className="w-3.5 h-3.5" />
                         <span>Included</span>
                       </span>
@@ -425,28 +425,28 @@ const ExploreMore = () => {
                 </div>
 
                 {/* Price and Action */}
-                <div className="pt-4 border-t border-white/10 space-y-3">
+                <div className="pt-4 border-t border-stone-200 space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
-                      <span className="text-xs text-zinc-400 block">Acquisition Price</span>
-                      <span className="text-2xl font-bold text-white">
+                      <span className="text-xs text-stone-500 block">Acquisition Price</span>
+                      <span className="text-2xl font-bold text-stone-900">
                         Rs. {Number(selectedArt.price).toLocaleString()}
                       </span>
                     </div>
-                    <span className="text-[11px] text-zinc-400">Taxes & Certificate included</span>
+                    <span className="text-[11px] text-stone-500">Taxes & Certificate included</span>
                   </div>
 
                   {selectedArt.status === "Sold" ? (
                     <button
                       disabled
-                      className="w-full py-3.5 rounded-full bg-zinc-800 text-zinc-500 font-semibold text-sm cursor-not-allowed"
+                      className="w-full py-3.5 rounded-full bg-stone-200 text-stone-500 font-semibold text-sm cursor-not-allowed"
                     >
                       Artwork Already Acquired
                     </button>
                   ) : (
                     <button
                       onClick={() => handleBuy(selectedArt)}
-                      className="w-full py-3.5 rounded-full bg-white text-zinc-950 font-bold text-sm transition hover:bg-zinc-200 active:scale-95 shadow-lg flex items-center justify-center gap-2"
+                      className="w-full py-3.5 rounded-full bg-stone-900 text-white font-bold text-sm transition hover:bg-stone-800 active:scale-95 shadow-lg flex items-center justify-center gap-2"
                     >
                       <span>Acquire Original Artwork</span>
                       <ArrowRight className="w-4 h-4" />

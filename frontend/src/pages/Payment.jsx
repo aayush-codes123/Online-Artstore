@@ -104,30 +104,30 @@ const CheckoutForm = ({ artwork, formData, onSuccess }) => {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {error && (
-        <div className="p-3.5 rounded-xl bg-red-950/60 border border-red-500/30 text-red-200 text-xs flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       <div>
-        <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">
+        <label className="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-2">
           Card Information (Stripe Secure)
         </label>
-        <div className="p-4 rounded-xl bg-zinc-950/90 border border-white/10 text-white shadow-inner">
+        <div className="p-4 rounded-xl bg-white border border-stone-300 text-stone-900 shadow-xs">
           <CardElement
             options={{
               style: {
                 base: {
                   fontSize: "15px",
-                  color: "#ffffff",
+                  color: "#1c1917",
                   fontFamily: "'Plus Jakarta Sans', sans-serif",
                   "::placeholder": {
-                    color: "#71717a",
+                    color: "#78716c",
                   },
                 },
                 invalid: {
-                  color: "#f87171",
+                  color: "#be123c",
                 },
               },
             }}
@@ -135,8 +135,8 @@ const CheckoutForm = ({ artwork, formData, onSuccess }) => {
         </div>
       </div>
 
-      <div className="p-4 rounded-xl bg-zinc-950/60 border border-white/5 space-y-2 text-xs text-zinc-400">
-        <div className="flex items-center gap-2 text-emerald-400 font-medium">
+      <div className="p-4 rounded-xl bg-[#f5f1ea] border border-stone-200 space-y-2 text-xs text-stone-600">
+        <div className="flex items-center gap-2 text-emerald-700 font-medium">
           <Lock className="w-4 h-4 shrink-0" />
           <span>256-Bit Encrypted Escrow Transfer</span>
         </div>
@@ -148,7 +148,7 @@ const CheckoutForm = ({ artwork, formData, onSuccess }) => {
       <button
         type="submit"
         disabled={!stripe || loading}
-        className="w-full py-4 rounded-full bg-white text-zinc-950 font-bold text-sm transition hover:bg-zinc-200 active:scale-95 shadow-xl disabled:opacity-50 flex items-center justify-center gap-2"
+        className="w-full py-4 rounded-full bg-stone-900 text-white font-bold text-sm transition hover:bg-stone-800 active:scale-95 shadow-lg disabled:opacity-50 flex items-center justify-center gap-2"
       >
         <Lock className="w-4 h-4" />
         <span>{loading ? "Processing Secure Transfer..." : `Authorize Rs. ${Number(artwork.price).toLocaleString()}`}</span>
@@ -164,16 +164,16 @@ const Payment = () => {
 
   if (!state) {
     return (
-      <div className="min-h-screen bg-[#0b0c10] text-zinc-100 flex items-center justify-center p-6">
-        <div className="text-center max-w-md p-8 rounded-2xl bg-zinc-900 border border-white/10 space-y-4">
-          <CreditCard className="w-10 h-10 text-zinc-500 mx-auto" />
-          <h2 className="text-xl font-bold text-white font-serif-title">No Acquisition Order Found</h2>
-          <p className="text-xs text-zinc-400 leading-relaxed">
+      <div className="min-h-screen bg-[#faf8f5] text-stone-900 flex items-center justify-center p-6">
+        <div className="text-center max-w-md p-8 rounded-2xl bg-white border border-stone-200 shadow-lg space-y-4">
+          <CreditCard className="w-10 h-10 text-stone-400 mx-auto" />
+          <h2 className="text-xl font-bold text-stone-900 font-serif-title">No Acquisition Order Found</h2>
+          <p className="text-xs text-stone-500 leading-relaxed">
             Please select an artwork from the gallery to begin the acquisition checkout.
           </p>
           <Link
             to="/explore"
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white text-zinc-950 text-xs font-bold hover:bg-zinc-200 transition"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-stone-900 text-white text-xs font-bold hover:bg-stone-800 transition"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Return to Gallery</span>
@@ -191,20 +191,20 @@ const Payment = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#0b0c10] text-zinc-100 selection:bg-amber-400/20 selection:text-amber-200">
+    <div className="min-h-screen bg-[#faf8f5] text-stone-900 selection:bg-amber-700/15 selection:text-amber-900">
       <Navbar />
 
       <main className="pt-32 pb-24 px-6 sm:px-8 lg:px-12 max-w-6xl mx-auto">
         {/* Step Indicator */}
         <div className="mb-10 max-w-xl mx-auto">
           <div className="flex items-center justify-between text-xs font-semibold">
-            <div className="flex items-center gap-2 text-emerald-400">
+            <div className="flex items-center gap-2 text-emerald-700">
               <CheckCircle2 className="w-5 h-5 shrink-0" />
               <span>Collector & Delivery</span>
             </div>
-            <div className="h-[1px] flex-1 mx-4 bg-emerald-500/40" />
-            <div className="flex items-center gap-2 text-white">
-              <span className="w-6 h-6 rounded-full bg-white text-zinc-950 flex items-center justify-center text-xs font-bold">2</span>
+            <div className="h-[1px] flex-1 mx-4 bg-emerald-300" />
+            <div className="flex items-center gap-2 text-stone-900">
+              <span className="w-6 h-6 rounded-full bg-stone-900 text-white flex items-center justify-center text-xs font-bold">2</span>
               <span>Payment & Escrow</span>
             </div>
           </div>
@@ -217,48 +217,48 @@ const Payment = () => {
           className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start"
         >
           {/* Left Column: Acquisition Recap */}
-          <div className="lg:col-span-5 rounded-3xl overflow-hidden border border-white/10 bg-zinc-900/60 backdrop-blur-md p-6 space-y-6">
+          <div className="lg:col-span-5 rounded-3xl overflow-hidden border border-stone-200 bg-white shadow-sm p-6 space-y-6">
             <div className="flex items-center gap-4">
               <img
                 src={artwork.imageUrl}
                 alt={artwork.title}
-                className="w-20 h-20 rounded-xl object-cover border border-white/10 bg-black"
+                className="w-20 h-20 rounded-xl object-cover border border-stone-200 bg-stone-100"
               />
               <div>
-                <span className="text-[11px] text-amber-300 font-semibold uppercase tracking-wider">
+                <span className="text-[11px] text-amber-800 font-semibold uppercase tracking-wider">
                   Original Artwork
                 </span>
-                <h3 className="text-lg font-bold text-white font-serif-title line-clamp-1">
+                <h3 className="text-lg font-bold text-stone-900 font-serif-title line-clamp-1">
                   {artwork.title}
                 </h3>
-                <p className="text-xs text-zinc-400">
+                <p className="text-xs text-stone-500">
                   {artwork.sellerName || artwork.seller?.fullName || "Verified Creator"}
                 </p>
               </div>
             </div>
 
             {/* Delivery address confirmation */}
-            <div className="p-4 rounded-xl bg-zinc-950/60 border border-white/5 space-y-1.5 text-xs">
-              <div className="flex items-center gap-1.5 text-zinc-300 font-semibold mb-1">
-                <Truck className="w-3.5 h-3.5 text-amber-300" />
+            <div className="p-4 rounded-xl bg-[#f5f1ea] border border-stone-200 space-y-1.5 text-xs">
+              <div className="flex items-center gap-1.5 text-stone-800 font-semibold mb-1">
+                <Truck className="w-3.5 h-3.5 text-amber-800" />
                 <span>Courier Destination</span>
               </div>
-              <p className="text-white font-medium">{formData.fullName}</p>
-              <p className="text-zinc-400">{formData.address}</p>
-              <p className="text-zinc-400">Contact: {formData.contactNumber}</p>
+              <p className="text-stone-900 font-medium">{formData.fullName}</p>
+              <p className="text-stone-600">{formData.address}</p>
+              <p className="text-stone-600">Contact: {formData.contactNumber}</p>
             </div>
 
             {/* Total recap */}
-            <div className="pt-4 border-t border-white/10 space-y-2 text-xs">
-              <div className="flex justify-between text-zinc-400">
+            <div className="pt-4 border-t border-stone-200 space-y-2 text-xs">
+              <div className="flex justify-between text-stone-500">
                 <span>Subtotal</span>
-                <span className="text-zinc-200">Rs. {Number(artwork.price).toLocaleString()}</span>
+                <span className="text-stone-900 font-medium">Rs. {Number(artwork.price).toLocaleString()}</span>
               </div>
-              <div className="flex justify-between text-zinc-400">
+              <div className="flex justify-between text-stone-500">
                 <span>Archival Handling & Transit</span>
-                <span className="text-emerald-400">Complimentary</span>
+                <span className="text-emerald-700 font-medium">Complimentary</span>
               </div>
-              <div className="flex justify-between text-base font-bold text-white pt-2 border-t border-white/10">
+              <div className="flex justify-between text-base font-bold text-stone-900 pt-2 border-t border-stone-200">
                 <span>Total Authorized</span>
                 <span>Rs. {Number(artwork.price).toLocaleString()}</span>
               </div>
@@ -266,13 +266,13 @@ const Payment = () => {
           </div>
 
           {/* Right Column: Stripe Checkout or Success */}
-          <div className="lg:col-span-7 rounded-3xl border border-white/10 bg-zinc-900/60 backdrop-blur-md p-8 space-y-6">
+          <div className="lg:col-span-7 rounded-3xl border border-stone-200 bg-white shadow-sm p-8 space-y-6">
             <div>
-              <span className="text-amber-300 text-xs font-bold uppercase tracking-[0.2em]">Step 2 of 2</span>
-              <h3 className="text-2xl font-bold text-white font-serif-title mt-1">
+              <span className="text-amber-800 text-xs font-bold uppercase tracking-[0.2em]">Step 2 of 2</span>
+              <h3 className="text-2xl font-bold text-stone-900 font-serif-title mt-1">
                 Complete Payment
               </h3>
-              <p className="text-xs text-zinc-400 mt-1">
+              <p className="text-xs text-stone-500 mt-1">
                 Enter your card details below to finalize acquisition and initiate courier dispatch.
               </p>
             </div>
@@ -281,18 +281,18 @@ const Payment = () => {
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="p-8 rounded-2xl bg-emerald-950/60 border border-emerald-500/30 text-center space-y-4"
+                className="p-8 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-4"
               >
-                <div className="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
+                <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-8 h-8" />
                 </div>
-                <h3 className="text-2xl font-bold text-white font-serif-title">
+                <h3 className="text-2xl font-bold text-stone-900 font-serif-title">
                   Acquisition Confirmed!
                 </h3>
-                <p className="text-xs text-emerald-200 max-w-md mx-auto leading-relaxed">
+                <p className="text-xs text-emerald-800 max-w-md mx-auto leading-relaxed">
                   Your payment has cleared into secure escrow. The artist has been notified to seal and dispatch your certificate and artwork.
                 </p>
-                <p className="text-[11px] text-zinc-400 pt-2">
+                <p className="text-[11px] text-stone-500 pt-2">
                   Redirecting back to gallery archive...
                 </p>
               </motion.div>

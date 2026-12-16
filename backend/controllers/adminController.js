@@ -1,112 +1,135 @@
-const User = require('../models/User');
-const Artwork = require('../models/Artwork');
-const Order = require('../models/Order');
+const { getSupabase, mapUser, mapArtwork } = require("../config/supabase");
 
 exports.getDashboardStats = async (req, res) => {
   try {
-    // Total counts
-    const totalSellers = await User.countDocuments({ role: 'seller' });
-    const totalBuyers = await User.countDocuments({ role: 'buyer' });
-    const totalArtworks = await Artwork.countDocuments();
-    const totalSales = await Order.countDocuments({ paymentStatus: 'Paid' });
+    const supabase = getSupabase();
 
-    // Total revenue
-    const revenueResult = await Order.aggregate([
-      { $match: { paymentStatus: 'Paid' } },
-      { $group: { _id: null, total: { $sum: '$amount' } } }
+    const [
+      sellersRes,
+      buyersRes,
+      artworksCountRes,
+      salesCountRes,
+      paidOrdersRes,
+      allArtworksRes,
+      siteStatsRes,
+    ] = await Promise.all([
+      supabase
+        .from("users")
+        .select("id", { count: "exact", head: true })
+        .eq("role", "seller"),
+      supabase
+        .from("users")
+        .select("id", { count: "exact", head: true })
+        .eq("role", "buyer"),
+      supabase.from("artworks").select("id", { count: "exact", head: true }),
+      supabase
+        .from("orders")
+        .select("id", { count: "exact", head: true })
+        .eq("payment_status", "Paid"),
+      supabase
+        .from("orders")
+        .select(
+          "buyer_id, artwork_id, amount, created_at, buyer:users!buyer_id(full_name), artwork:artworks!artwork_id(title)"
+        )
+        .eq("payment_status", "Paid"),
+      supabase.from("artworks").select("id, title, label, views, image_url"),
+      supabase
+        .from("site_stats")
+        .select("total_visitors")
+        .eq("id", 1)
+        .maybeSingle(),
     ]);
-    const totalRevenue = revenueResult.length > 0 ? revenueResult[0].total : 0;
+
+    const totalSellers = sellersRes.count || 0;
+    const totalBuyers = buyersRes.count || 0;
+    const totalArtworks = artworksCountRes.count || 0;
+    const totalSales = salesCountRes.count || 0;
+
+    const paidOrders = paidOrdersRes.data || [];
+    const totalRevenue = paidOrders.reduce(
+      (sum, o) => sum + Number(o.amount || 0),
+      0
+    );
 
     // Top buyer
-    const topBuyerResult = await Order.aggregate([
-      { $match: { paymentStatus: 'Paid' } },
-      { $group: { _id: '$buyer', totalPurchases: { $sum: 1 }, totalSpent: { $sum: '$amount' } } },
-      { $sort: { totalPurchases: -1 } },
-      { $limit: 1 },
-      {
-        $lookup: {
-          from: 'users',
-          localField: '_id',
-          foreignField: '_id',
-          as: 'buyerInfo'
-        }
-      },
-      { $unwind: '$buyerInfo' }
-    ]);
-
-    const topBuyer = topBuyerResult.length > 0 ? {
-      name: topBuyerResult[0].buyerInfo.fullName,
-      purchases: topBuyerResult[0].totalPurchases,
-      totalSpent: topBuyerResult[0].totalSpent
-    } : null;
+    const buyerTotals = new Map();
+    for (const order of paidOrders) {
+      const key = order.buyer_id;
+      const existing = buyerTotals.get(key) || {
+        name: order.buyer?.full_name || "Collector",
+        purchases: 0,
+        totalSpent: 0,
+      };
+      existing.purchases += 1;
+      existing.totalSpent += Number(order.amount || 0);
+      buyerTotals.set(key, existing);
+    }
+    const topBuyer =
+      Array.from(buyerTotals.values()).sort(
+        (a, b) => b.purchases - a.purchases
+      )[0] || null;
 
     // Sales by month (last 6 months)
     const sixMonthsAgo = new Date();
     sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+    const monthBuckets = new Map();
+    for (const order of paidOrders) {
+      const dt = new Date(order.created_at);
+      if (dt < sixMonthsAgo) continue;
+      const monthKey = `${dt.getFullYear()}-${String(
+        dt.getMonth() + 1
+      ).padStart(2, "0")}`;
+      const bucket = monthBuckets.get(monthKey) || {
+        month: monthKey,
+        sales: 0,
+        revenue: 0,
+      };
+      bucket.sales += 1;
+      bucket.revenue += Number(order.amount || 0);
+      monthBuckets.set(monthKey, bucket);
+    }
+    const formattedSalesByMonth = Array.from(monthBuckets.values()).sort(
+      (a, b) => a.month.localeCompare(b.month)
+    );
 
-    const salesByMonth = await Order.aggregate([
-      { $match: { paymentStatus: 'Paid', createdAt: { $gte: sixMonthsAgo } } },
-      {
-        $group: {
-          _id: {
-            year: { $year: '$createdAt' },
-            month: { $month: '$createdAt' }
-          },
-          count: { $sum: 1 },
-          revenue: { $sum: '$amount' }
-        }
-      },
-      { $sort: { '_id.year': 1, '_id.month': 1 } }
-    ]);
+    // Artworks by category & most viewed
+    const allArtworks = allArtworksRes.data || [];
+    const categoryCounts = new Map();
+    for (const art of allArtworks) {
+      const cat = art.label || "Uncategorized";
+      categoryCounts.set(cat, (categoryCounts.get(cat) || 0) + 1);
+    }
+    const formattedArtworksByCategory = Array.from(categoryCounts.entries())
+      .map(([category, count]) => ({ category, count }))
+      .sort((a, b) => b.count - a.count);
 
-    // Format sales by month for frontend
-    const formattedSalesByMonth = salesByMonth.map(item => ({
-      month: `${item._id.year}-${String(item._id.month).padStart(2, '0')}`,
-      sales: item.count,
-      revenue: item.revenue
-    }));
-
-    // Artworks by category
-    const artworksByCategory = await Artwork.aggregate([
-      { $group: { _id: '$label', count: { $sum: 1 } } },
-      { $sort: { count: -1 } }
-    ]);
-
-    const formattedArtworksByCategory = artworksByCategory.map(item => ({
-      category: item._id || 'Uncategorized',
-      count: item.count
-    }));
+    const mostViewedArtworks = [...allArtworks]
+      .sort((a, b) => (b.views || 0) - (a.views || 0))
+      .slice(0, 5)
+      .map((art) => ({
+        _id: art.id,
+        title: art.title,
+        views: art.views || 0,
+        imageUrl: art.image_url,
+      }));
 
     // Top 5 selling artworks
-    const topSellingArtworks = await Order.aggregate([
-      { $match: { paymentStatus: 'Paid' } },
-      { $group: { _id: '$artwork', salesCount: { $sum: 1 } } },
-      { $sort: { salesCount: -1 } },
-      { $limit: 5 },
-      {
-        $lookup: {
-          from: 'artworks',
-          localField: '_id',
-          foreignField: '_id',
-          as: 'artworkInfo'
-        }
-      },
-      { $unwind: '$artworkInfo' }
-    ]);
+    const artworkSales = new Map();
+    for (const order of paidOrders) {
+      const key = order.artwork_id;
+      const existing = artworkSales.get(key) || {
+        title: order.artwork?.title || "Untitled",
+        sales: 0,
+      };
+      existing.sales += 1;
+      artworkSales.set(key, existing);
+    }
+    const formattedTopArtworks = Array.from(artworkSales.values())
+      .sort((a, b) => b.sales - a.sales)
+      .slice(0, 5);
 
-    const formattedTopArtworks = topSellingArtworks.map(item => ({
-      title: item.artworkInfo.title,
-      sales: item.salesCount
-    }));
+    const totalVisitors = siteStatsRes.data?.total_visitors || 0;
 
-    // Total visitors
-    const siteStats = await require('../models/SiteStats').findOne();
-    const totalVisitors = siteStats ? siteStats.totalVisitors : 0;
-
-    // Most viewed artworks
-    const mostViewedArtworks = await Artwork.find({}).sort({ views: -1 }).limit(5).select('title views imageUrl');
-
-    // Send response
     res.json({
       totalSellers,
       totalBuyers,
@@ -118,90 +141,124 @@ exports.getDashboardStats = async (req, res) => {
       salesByMonth: formattedSalesByMonth,
       artworksByCategory: formattedArtworksByCategory,
       topSellingArtworks: formattedTopArtworks,
-      mostViewedArtworks
+      mostViewedArtworks,
     });
-
   } catch (error) {
-    console.error('Error fetching dashboard stats:', error);
-    res.status(500).json({ message: 'Failed to fetch dashboard statistics', error: error.message });
+    console.error("Error fetching dashboard stats:", error);
+    res.status(500).json({
+      message: "Failed to fetch dashboard statistics",
+      error: error.message,
+    });
   }
 };
 
 exports.getPendingArtworks = async (req, res) => {
   try {
-    // Find artworks where status is Pending OR the field doesn't exist (for older records)
-    const artworks = await Artwork.find({
-      $or: [
-        { verificationStatus: 'Pending' },
-        { verificationStatus: { $exists: false } }
-      ]
-    }).populate('seller', 'fullName email');
-    res.json(artworks);
+    const supabase = getSupabase();
+    const { data, error } = await supabase
+      .from("artworks")
+      .select("*, seller:users!seller_id(id, full_name, email)")
+      .eq("verification_status", "Pending")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    res.json((data || []).map((row) => mapArtwork(row)));
   } catch (error) {
-    res.status(500).json({ message: 'Error fetching pending artworks' });
+    res.status(500).json({ message: "Error fetching pending artworks" });
   }
 };
 
 exports.verifyArtwork = async (req, res) => {
   try {
     const { id } = req.params;
-    const { status } = req.body; // 'Approved' or 'Rejected'
+    const { status } = req.body;
 
-    if (!['Approved', 'Rejected'].includes(status)) {
-      return res.status(400).json({ message: 'Invalid status' });
+    if (!["Approved", "Rejected"].includes(status)) {
+      return res.status(400).json({ message: "Invalid status" });
     }
 
-    const artwork = await Artwork.findByIdAndUpdate(id, { verificationStatus: status }, { new: true });
-    if (!artwork) return res.status(404).json({ message: 'Artwork not found' });
+    const supabase = getSupabase();
+    const { data: artwork, error } = await supabase
+      .from("artworks")
+      .update({
+        verification_status: status,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", id)
+      .select("*")
+      .maybeSingle();
 
-    res.json({ message: `Artwork ${status}`, artwork });
+    if (error) throw error;
+    if (!artwork) return res.status(404).json({ message: "Artwork not found" });
+
+    res.json({ message: `Artwork ${status}`, artwork: mapArtwork(artwork) });
   } catch (error) {
-    res.status(500).json({ message: 'Error verifying artwork' });
+    res.status(500).json({ message: "Error verifying artwork" });
   }
 };
 
-// Get all sellers/artists with their artwork count
 exports.getAllSellers = async (req, res) => {
   try {
-    const sellers = await User.find({ role: 'seller' }).select('-password');
+    const supabase = getSupabase();
+    const { data: sellers, error: sellersError } = await supabase
+      .from("users")
+      .select(
+        "id, full_name, username, email, phone_number, address, art_style, role, created_at"
+      )
+      .eq("role", "seller");
 
-    // Get artwork count for each seller
-    const sellersWithArtworks = await Promise.all(
-      sellers.map(async (seller) => {
-        const artworks = await Artwork.find({ seller: seller._id });
-        return {
-          ...seller.toObject(),
-          artworkCount: artworks.length,
-          artworks: artworks
-        };
-      })
-    );
+    if (sellersError) throw sellersError;
+
+    const sellerIds = (sellers || []).map((s) => s.id);
+    let artworks = [];
+    if (sellerIds.length > 0) {
+      const { data: artData, error: artError } = await supabase
+        .from("artworks")
+        .select("*")
+        .in("seller_id", sellerIds);
+      if (artError) throw artError;
+      artworks = artData || [];
+    }
+
+    const sellersWithArtworks = (sellers || []).map((seller) => {
+      const sellerArts = artworks
+        .filter((a) => a.seller_id === seller.id)
+        .map((a) => mapArtwork(a));
+      return {
+        ...mapUser(seller),
+        artworkCount: sellerArts.length,
+        artworks: sellerArts,
+      };
+    });
 
     res.json(sellersWithArtworks);
   } catch (error) {
-    console.error('Error fetching sellers:', error);
-    res.status(500).json({ message: 'Error fetching sellers' });
+    console.error("Error fetching sellers:", error);
+    res.status(500).json({ message: "Error fetching sellers" });
   }
 };
 
-// Delete a seller and all their artworks
 exports.deleteSeller = async (req, res) => {
   try {
     const { id } = req.params;
+    const supabase = getSupabase();
 
-    // Delete all artworks by this seller
-    await Artwork.deleteMany({ seller: id });
+    const { data: deleted, error } = await supabase
+      .from("users")
+      .delete()
+      .eq("id", id)
+      .select("id")
+      .maybeSingle();
 
-    // Delete the seller
-    const seller = await User.findByIdAndDelete(id);
-
-    if (!seller) {
-      return res.status(404).json({ message: 'Seller not found' });
+    if (error) throw error;
+    if (!deleted) {
+      return res.status(404).json({ message: "Seller not found" });
     }
 
-    res.json({ message: 'Seller and their artworks deleted successfully' });
+    res.json({ message: "Seller and their artworks deleted successfully" });
   } catch (error) {
-    console.error('Error deleting seller:', error);
-    res.status(500).json({ message: 'Error deleting seller' });
+    console.error("Error deleting seller:", error);
+    res.status(500).json({ message: "Error deleting seller" });
   }
 };

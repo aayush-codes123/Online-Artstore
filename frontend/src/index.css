@@ -1,56 +1,73 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --color-gallery-bg: #faf8f5;
+  --color-gallery-surface: #ffffff;
+  --color-gallery-muted: #f3efe8;
+  --color-gallery-border: #e6dfd5;
+  --color-gallery-ink: #1c1917;
+  --color-gallery-sub: #57534e;
+  --color-gallery-accent: #9a5b13;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
+    color-scheme: light;
   }
+
   body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background-color: #0b0c10;
-    color: #f4f4f5;
+    font-family: var(--font-sans);
+    background-color: #faf8f5;
+    color: #1c1917;
     margin: 0;
     padding: 0;
     width: 100%;
     overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, .font-serif-title {
-    font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  h1, h2, h3, .font-serif-title {
+    font-family: var(--font-serif);
+    letter-spacing: -0.015em;
   }
 }
 
-/* Custom sleek scrollbar */
+/* Custom sleek light scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #090a0f;
+  background: #f3efe8;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: #d6cfc4;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
+  background: #a8a29e;
 }
 
-/* Glassmorphism helpers without tacky linear gradients */
+/* Light Gallery Glassmorphism helpers */
 .glass-panel {
-  background-color: rgba(18, 20, 29, 0.75);
+  background-color: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(28, 25, 23, 0.08);
 }
 
 .glass-card {
-  background-color: rgba(24, 26, 36, 0.6);
+  background-color: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(230, 223, 213, 0.9);
 }
 
 .glass-card-hover {
@@ -58,7 +75,8 @@
 }
 
 .glass-card-hover:hover {
-  background-color: rgba(30, 34, 48, 0.85);
-  border-color: rgba(255, 255, 255, 0.18);
+  background-color: #ffffff;
+  border-color: rgba(28, 25, 23, 0.18);
+  box-shadow: 0 18px 40px -15px rgba(28, 25, 23, 0.1);
   transform: translateY(-3px);
 }

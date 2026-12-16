@@ -5,8 +5,9 @@ import {
   LineChart, Line, BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer
 } from "recharts";
+import { Mail, Phone, Palette, TrendingUp, TrendingDown, X } from "lucide-react";
 
-const COLORS = ['#3b82f6', '#8b5cf6', '#ec4899', '#10b981', '#f59e0b', '#ef4444'];
+const COLORS = ['#9a5b13', '#1c1917', '#047857', '#b45309', '#57534e', '#be123c'];
 
 // SVG Icons
 const DollarIcon = () => (
@@ -69,7 +70,7 @@ const StatCard = ({ title, value, change, icon: Icon, badgeStyle }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
-    className="bg-white rounded-2xl p-6 shadow-md border border-gray-200 hover:shadow-lg transition-shadow"
+    className="bg-white rounded-2xl p-6 shadow-xs border border-stone-200 hover:shadow-md transition-shadow"
   >
     <div className="flex items-start justify-between">
       <div className="flex-1">
@@ -78,13 +79,13 @@ const StatCard = ({ title, value, change, icon: Icon, badgeStyle }) => (
             <Icon />
           </div>
         </div>
-        <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-1">{title}</p>
-        <h3 className="text-2xl font-bold text-gray-900">{value}</h3>
+        <p className="text-xs text-stone-500 font-semibold uppercase tracking-wider mb-1">{title}</p>
+        <h3 className="text-2xl font-bold text-stone-900 font-serif-title">{value}</h3>
         {change && (
           <p className={`text-xs mt-2 flex items-center gap-1 font-medium ${
-            change > 0 ? 'text-green-600' : 'text-red-600'
+            change > 0 ? 'text-emerald-700' : 'text-rose-700'
           }`}>
-            <span>{change > 0 ? '↗' : '↘'}</span>
+            {change > 0 ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
             <span>{Math.abs(change)}%</span>
           </p>
         )}
@@ -120,26 +121,26 @@ const Sidebar = ({ activeTab, setActiveTab, onLogout, isMobileOpen, setIsMobileO
       {/* Sidebar - Desktop: always visible, Mobile: slide in */}
       <div className={`
         fixed lg:static inset-y-0 left-0 z-50
-        w-64 bg-white border-r border-gray-200 h-screen flex flex-col shadow-lg
+        w-64 bg-white border-r border-stone-200 h-screen flex flex-col shadow-sm
         transform transition-transform duration-300 ease-in-out
         ${isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
       `}>
         {/* Profile Section */}
-        <div className="p-6 border-b border-gray-200">
+        <div className="p-6 border-b border-stone-200">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-zinc-900 border border-zinc-200 flex items-center justify-center text-amber-500 font-bold text-lg shadow-sm">
+              <div className="w-12 h-12 rounded-full bg-stone-900 border border-stone-200 flex items-center justify-center text-amber-300 font-bold text-lg shadow-xs font-serif-title">
                 A
               </div>
               <div>
-                <h3 className="font-bold text-gray-900">MuseMarket Admin</h3>
-                <p className="text-xs text-gray-500">Super Admin</p>
+                <h3 className="font-bold text-stone-900 font-serif-title">MuseMarket Admin</h3>
+                <p className="text-xs text-stone-500">Super Admin</p>
               </div>
             </div>
             {/* Close button - only on mobile */}
             <button
               onClick={() => setIsMobileOpen(false)}
-              className="lg:hidden text-gray-500 hover:text-gray-900"
+              className="lg:hidden text-stone-500 hover:text-stone-900"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -159,8 +160,8 @@ const Sidebar = ({ activeTab, setActiveTab, onLogout, isMobileOpen, setIsMobileO
                   onClick={() => handleMenuClick(item.id)}
                   className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all ${
                     activeTab === item.id
-                      ? 'bg-blue-50 text-blue-600 font-semibold shadow-sm'
-                      : 'text-gray-600 hover:bg-gray-50'
+                      ? 'bg-stone-900 text-white font-semibold shadow-xs'
+                      : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'
                   }`}
                 >
                   <Icon />
@@ -172,10 +173,10 @@ const Sidebar = ({ activeTab, setActiveTab, onLogout, isMobileOpen, setIsMobileO
         </nav>
 
         {/* Logout Button */}
-        <div className="p-4 border-t border-gray-200">
+        <div className="p-4 border-t border-stone-200">
           <button
             onClick={onLogout}
-            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-red-600 hover:bg-red-50 transition-all font-medium"
+            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-rose-700 hover:bg-rose-50 transition-all font-medium"
           >
             <LogoutIcon />
             <span>Logout</span>
@@ -352,10 +353,19 @@ const ArtistsManagement = () => {
                   {seller.artworkCount} artworks
                 </span>
               </div>
-              <div className="space-y-1 text-sm text-gray-600">
-                <p>📧 {seller.email}</p>
-                <p>📱 {seller.phoneNumber}</p>
-                <p>🎨 {seller.artStyle}</p>
+              <div className="space-y-1.5 text-sm text-stone-600">
+                <p className="flex items-center gap-2">
+                  <Mail className="w-4 h-4 text-stone-400 shrink-0" />
+                  <span className="truncate">{seller.email}</span>
+                </p>
+                <p className="flex items-center gap-2">
+                  <Phone className="w-4 h-4 text-stone-400 shrink-0" />
+                  <span>{seller.phoneNumber}</span>
+                </p>
+                <p className="flex items-center gap-2">
+                  <Palette className="w-4 h-4 text-amber-700 shrink-0" />
+                  <span>{seller.artStyle}</span>
+                </p>
               </div>
               <button
                 onClick={(e) => {
@@ -382,9 +392,10 @@ const ArtistsManagement = () => {
             </div>
             <button
               onClick={() => setSelectedSeller(null)}
-              className="text-gray-500 hover:text-gray-900 text-2xl font-bold"
+              className="p-1.5 rounded-full text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition"
+              aria-label="Close artist details"
             >
-              ✕
+              <X className="w-5 h-5" />
             </button>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -467,22 +478,22 @@ const AdminDashboard = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-gray-900 text-2xl">Loading dashboard...</div>
+      <div className="min-h-screen bg-[#faf8f5] flex items-center justify-center">
+        <div className="text-stone-900 text-xl font-serif-title">Loading dashboard...</div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-red-500 text-2xl">{error}</div>
+      <div className="min-h-screen bg-[#faf8f5] flex items-center justify-center">
+        <div className="text-rose-700 text-xl font-medium">{error}</div>
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen bg-gray-50 overflow-hidden">
+    <div className="flex h-screen bg-[#faf8f5] text-stone-900 overflow-hidden">
       {/* Sidebar */}
       <Sidebar
         activeTab={activeTab}
@@ -495,20 +506,20 @@ const AdminDashboard = () => {
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Mobile Header with Hamburger Menu */}
-        <div className="lg:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+        <div className="lg:hidden bg-white border-b border-stone-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
           <button
             onClick={() => setIsMobileOpen(true)}
-            className="p-2 rounded-lg hover:bg-gray-100 transition"
+            className="p-2 rounded-lg hover:bg-stone-100 transition"
             aria-label="Open menu"
           >
-            <svg className="w-6 h-6 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-6 h-6 text-stone-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
-          <h1 className="text-lg font-bold text-gray-900">Admin Dashboard</h1>
+          <h1 className="text-lg font-bold text-stone-900 font-serif-title">Admin Dashboard</h1>
           <button
             onClick={handleLogout}
-            className="p-2 rounded-lg hover:bg-red-50 text-red-600 transition"
+            className="p-2 rounded-lg hover:bg-rose-50 text-rose-700 transition"
             aria-label="Logout"
           >
             <LogoutIcon />
@@ -521,14 +532,14 @@ const AdminDashboard = () => {
             {/* Header - Hidden on mobile */}
             <div className="mb-6 md:mb-8 hidden lg:flex items-center justify-between">
               <div>
-                <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Dashboard Overview</h1>
-                <p className="text-gray-600 mt-1">
+                <h1 className="text-2xl md:text-3xl font-bold text-stone-900 font-serif-title">Dashboard Overview</h1>
+                <p className="text-stone-600 mt-1 text-sm">
                   Welcome back, here is what is happening with your marketplace today.
                 </p>
               </div>
               <button
                 onClick={handleLogout}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white transition font-medium border border-red-200 hover:border-red-600"
+                className="flex items-center gap-2 px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white transition font-medium border border-rose-200 hover:border-rose-600 text-xs"
               >
                 <LogoutIcon />
                 <span>Logout</span>

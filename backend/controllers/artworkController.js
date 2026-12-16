@@ -1,36 +1,54 @@
-const Artwork = require('../models/Artwork');
-const { cloudinary } = require('../config/cloudinary');
+const {
+  getSupabase,
+  mapArtwork,
+  uploadArtworkImage,
+  deleteArtworkImage,
+} = require("../config/supabase");
 
 const createArtwork = async (req, res) => {
   try {
-    const { title, description, price, label, status, paperQuality, brushType, strokeCount } = req.body;
-
-    if (!req.file) return res.status(400).json({ message: 'Image file is required' });
-
-    // Determine imageUrl: if Cloudinary is used, req.file.path is the full remote HTTPS URL
-    const isCloudinary = req.file.path && (req.file.path.startsWith('http://') || req.file.path.startsWith('https://'));
-    const imageUrl = isCloudinary ? req.file.path : `/uploads/${req.file.filename}`;
-    const cloudinaryPublicId = isCloudinary ? req.file.filename : null;
-
-    const artwork = new Artwork({
+    const {
       title,
       description,
       price,
       label,
-      status, // 'Available' or 'Sold'
-      verificationStatus: 'Pending',
-      details: {
-        paperQuality,
-        brushType,
-        strokeCount
-      },
-      imageUrl,
-      cloudinaryPublicId,
-      seller: req.user._id,
-    });
+      status,
+      paperQuality,
+      brushType,
+      strokeCount,
+    } = req.body;
 
-    const saved = await artwork.save();
-    res.status(201).json(saved);
+    if (!req.file) {
+      return res.status(400).json({ message: "Image file is required" });
+    }
+
+    const { imageUrl, storagePath } = await uploadArtworkImage(req.file);
+
+    const supabase = getSupabase();
+    const { data: saved, error } = await supabase
+      .from("artworks")
+      .insert({
+        title,
+        description,
+        price: Number(price),
+        label,
+        status: status || "Available",
+        verification_status: "Pending",
+        details: {
+          paperQuality,
+          brushType,
+          strokeCount,
+        },
+        image_url: imageUrl,
+        storage_path: storagePath,
+        seller_id: req.user.id,
+      })
+      .select("*")
+      .single();
+
+    if (error) throw error;
+
+    res.status(201).json(mapArtwork(saved));
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -38,8 +56,16 @@ const createArtwork = async (req, res) => {
 
 const getMyArtworks = async (req, res) => {
   try {
-    const artworks = await Artwork.find({ seller: req.user._id });
-    res.json(artworks);
+    const supabase = getSupabase();
+    const { data, error } = await supabase
+      .from("artworks")
+      .select("*")
+      .eq("seller_id", req.user.id)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    res.json((data || []).map((row) => mapArtwork(row)));
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -47,23 +73,34 @@ const getMyArtworks = async (req, res) => {
 
 const deleteArtwork = async (req, res) => {
   try {
-    const artwork = await Artwork.findOne({
-      _id: req.params.id,
-      seller: req.user._id,
-    });
-    if (!artwork) return res.status(404).json({ message: 'Artwork not found or not authorized' });
+    const supabase = getSupabase();
+    const { data: artwork, error: findError } = await supabase
+      .from("artworks")
+      .select("id, storage_path, cloudinary_public_id")
+      .eq("id", req.params.id)
+      .eq("seller_id", req.user.id)
+      .maybeSingle();
 
-    // Remove from Cloudinary if stored there
-    if (artwork.cloudinaryPublicId) {
-      try {
-        await cloudinary.uploader.destroy(artwork.cloudinaryPublicId);
-      } catch (cloudErr) {
-        console.warn('Failed to delete image from Cloudinary:', cloudErr.message);
-      }
+    if (findError) throw findError;
+    if (!artwork) {
+      return res
+        .status(404)
+        .json({ message: "Artwork not found or not authorized" });
     }
 
-    await Artwork.findByIdAndDelete(artwork._id);
-    res.json({ message: 'Artwork deleted' });
+    const pathToDelete = artwork.storage_path || artwork.cloudinary_public_id;
+    if (pathToDelete) {
+      await deleteArtworkImage(pathToDelete);
+    }
+
+    const { error: deleteError } = await supabase
+      .from("artworks")
+      .delete()
+      .eq("id", artwork.id);
+
+    if (deleteError) throw deleteError;
+
+    res.json({ message: "Artwork deleted" });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -71,50 +108,93 @@ const deleteArtwork = async (req, res) => {
 
 const updateArtwork = async (req, res) => {
   try {
-    const updateData = { ...req.body };
+    const updateData = { updated_at: new Date().toISOString() };
+    const { title, description, price, label, status, details } = req.body;
+
+    if (title !== undefined) updateData.title = title;
+    if (description !== undefined) updateData.description = description;
+    if (price !== undefined) updateData.price = Number(price);
+    if (label !== undefined) updateData.label = label;
+    if (status !== undefined) updateData.status = status;
+    if (details !== undefined) updateData.details = details;
 
     if (req.file) {
-      const isCloudinary = req.file.path && (req.file.path.startsWith('http://') || req.file.path.startsWith('https://'));
-      updateData.imageUrl = isCloudinary ? req.file.path : `/uploads/${req.file.filename}`;
-      if (isCloudinary) {
-        updateData.cloudinaryPublicId = req.file.filename;
-      }
+      const { imageUrl, storagePath } = await uploadArtworkImage(req.file);
+      updateData.image_url = imageUrl;
+      updateData.storage_path = storagePath;
     }
 
-    const updated = await Artwork.findOneAndUpdate(
-      { _id: req.params.id, seller: req.user._id },
-      updateData,
-      { new: true }
-    );
-    if (!updated) return res.status(404).json({ message: 'Artwork not found or not authorized' });
-    res.json(updated);
+    const supabase = getSupabase();
+    const { data: updated, error } = await supabase
+      .from("artworks")
+      .update(updateData)
+      .eq("id", req.params.id)
+      .eq("seller_id", req.user.id)
+      .select("*")
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!updated) {
+      return res
+        .status(404)
+        .json({ message: "Artwork not found or not authorized" });
+    }
+
+    res.json(mapArtwork(updated));
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 };
+
 const getAllArtworksPublic = async (req, res) => {
   try {
-    // Only return artworks that are Approved (and optionally filtered by status)
-    const artworks = await Artwork.find({ verificationStatus: 'Approved' });
-    res.json(artworks);
+    const supabase = getSupabase();
+    const { data, error } = await supabase
+      .from("artworks")
+      .select("*, seller:users!seller_id(id, full_name, username)")
+      .eq("verification_status", "Approved")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    res.json((data || []).map((row) => mapArtwork(row)));
   } catch (err) {
-    res.status(500).json({ message: 'Server error while fetching artworks' });
+    res.status(500).json({ message: "Server error while fetching artworks" });
   }
 };
 
 const getArtworkById = async (req, res) => {
   try {
-    const artwork = await Artwork.findById(req.params.id).populate('seller', 'fullName username');
-    if (!artwork) return res.status(404).json({ message: 'Artwork not found' });
+    const supabase = getSupabase();
+    const { data: artwork, error } = await supabase
+      .from("artworks")
+      .select("*, seller:users!seller_id(id, full_name, username)")
+      .eq("id", req.params.id)
+      .maybeSingle();
 
-    // Increment views
-    artwork.views = (artwork.views || 0) + 1;
-    await artwork.save();
+    if (error) throw error;
+    if (!artwork) {
+      return res.status(404).json({ message: "Artwork not found" });
+    }
 
-    res.json(artwork);
+    const nextViews = (artwork.views || 0) + 1;
+    await supabase
+      .from("artworks")
+      .update({ views: nextViews })
+      .eq("id", artwork.id);
+
+    artwork.views = nextViews;
+    res.json(mapArtwork(artwork));
   } catch (err) {
-    res.status(500).json({ message: 'Server error' });
+    res.status(500).json({ message: "Server error" });
   }
 };
 
-module.exports = { createArtwork, getMyArtworks, deleteArtwork, updateArtwork, getAllArtworksPublic, getArtworkById };
+module.exports = {
+  createArtwork,
+  getMyArtworks,
+  deleteArtwork,
+  updateArtwork,
+  getAllArtworksPublic,
+  getArtworkById,
+};
